@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>즐겨찾기 | 착한가게 찾기</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="header">
+    <div class="container">
+      <a href="index.html" class="logo">착한가게 찾기</a>
+      <button class="menu-btn" aria-label="메뉴 열기">☰</button>
+      <nav class="gnb">
+        <a href="list.html">가게 찾기</a>
+        <a href="stats.html">지역별 현황</a>
+        <a href="favorites.html" class="active">즐겨찾기</a>
+        <a href="about.html">소개</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <p class="breadcrumb"><a href="index.html">홈</a> › 즐겨찾기</p>
+    <h1 class="page-title">즐겨찾기</h1>
+    <div id="fav-list"></div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>데이터 출처: 공공데이터포털 · 행정안전부 「착한가격업소 현황」 (기준일 <span id="data-date"></span>)</p>
+      <p>© 2026 착한가게 찾기 · 웹페이지 제작 기말과제</p>
+    </div>
+  </footer>
+
+  <script src="data/stores.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    /* 즐겨찾기 목록 그리기 (localStorage 에 저장된 id 로 가게를 찾음) */
+    function renderFavorites() {
+      var listEl = document.getElementById('fav-list');
+      var stores = getFavorites().map(findStore).filter(function (s) { return s; });
+
+      if (stores.length === 0) {
+        listEl.innerHTML =
+          '<div class="empty"><p>아직 저장한 가게가 없습니다.</p>' +
+          '<a href="list.html" class="btn">가게 찾으러 가기</a></div>';
+        return;
+      }
+
+      listEl.innerHTML = stores.map(function (store) {
+        return '<div style="display:flex;gap:8px;align-items:center">' +
+                 '<div style="flex:1">' + makeStoreCard(store) + '</div>' +
+                 '<button class="btn btn-line" data-id="' + store.id + '">삭제</button>' +
+               '</div>';
+      }).join('');
+
+      // 삭제 버튼
+      listEl.querySelectorAll('button[data-id]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          toggleFavorite(this.dataset.id);
+          renderFavorites();
+        });
+      });
+    }
+    renderFavorites();
+  </script>
+</body>
+</html>
